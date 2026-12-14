@@ -40,66 +40,11 @@ export default function Navbar() {
           className="flex items-center gap-gutter-sm shrink-0"
           to="/"
         >
-          <svg
-            aria-hidden="true"
-            className="w-12 h-12 shrink-0"
-            fill="none"
-            viewBox="0 0 64 64"
-          >
-            <circle
-              cx="32"
-              cy="32"
-              fill="#FFFFFF"
-              r="30"
-              stroke="#004C22"
-              strokeWidth="2.5"
-            ></circle>
-            <circle cx="32" cy="32" fill="#F1F5ED" r="25"></circle>
-            {/* Wheat stalks & botanical leaves */}
-            <path
-              d="M32 12V46"
-              stroke="#166534"
-              strokeLinecap="round"
-              strokeWidth="2.2"
-            ></path>
-            <path
-              d="M24 18C24 22 27 25 32 25C32 20 29 17 24 18Z"
-              fill="#84CC16"
-            ></path>
-            <path
-              d="M40 18C40 22 37 25 32 25C32 20 35 17 40 18Z"
-              fill="#166534"
-            ></path>
-            <path
-              d="M22 26C22 30 26 32 32 32C32 27 28 24 22 26Z"
-              fill="#D97706"
-            ></path>
-            <path
-              d="M42 26C42 30 38 32 32 32C32 27 36 24 42 26Z"
-              fill="#D97706"
-            ></path>
-            {/* FARMPAL banner */}
-            <rect
-              fill="#004C22"
-              height="14"
-              rx="3"
-              width="50"
-              x="7"
-              y="29"
-            ></rect>
-            <text
-              fill="#FFFFFF"
-              fontFamily="Instrument Sans, sans-serif"
-              fontSize="9.5"
-              fontWeight="700"
-              letterSpacing="0.8"
-              textAnchor="middle"
-              x="32"
-              y="39"
-            >
-              FARMPAL
-            </text>
-          </svg>
+          <img
+            src="/farmpal-logo.png"
+            alt="FarmPal logo"
+            className="w-12 h-12 object-contain rounded-full bg-white p-1"
+          />
           <span className="font-headline text-headline-md text-light-primary tracking-tight">
             FarmPal
           </span>

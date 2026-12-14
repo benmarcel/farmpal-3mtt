@@ -1,181 +1,291 @@
-import React, { useState, useEffect } from 'react';
-import useFetch from '../../hooks/useFetch'; 
-import Alert from '../../components/Alert'; 
-import { Link } from 'react-router-dom'; 
+
+import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+
+import useFetch from "../../hooks/useFetch";
+import Alert from "../../components/Alert";
+
+import AuthLayout from "../../components/auth/AuthLayout";
+import AuthInput from "../../components/auth/AuthInput";
+import AuthButton from "../../components/auth/AuthButton";
+
+const initialExpertData = {
+  name: "",
+  phone: "",
+  password: "",
+  expertise: "",
+  languages: "",
+};
 
 const ExpertRegister = () => {
-    const [expertData, setExpertData] = useState({
-        name: '',
-        phone: '',
-        password: '',
-        expertise: '',
-        languages: ''
-    });
+  const [expertData, setExpertData] = useState(initialExpertData);
+  const [alertInfo, setAlertInfo] = useState(null);
 
-    const [alertInfo, setAlertInfo] = useState(null); 
-    const [passwordVisible, setPasswordVisible] = useState(false);
-    const { request, loading, error } = useFetch();
+  const { request, loading, error } = useFetch();
 
-    useEffect(() => {
-        if (error) {
-            setAlertInfo({ message: error.message, type: 'error' });
-        }
-    }, [error]);
+  // Display API errors
+  useEffect(() => {
+    if (error) {
+      setAlertInfo({
+        message: error.message || "Registration failed.",
+        type: "error",
+      });
+    }
+  }, [error]);
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setExpertData((prevData) => ({
-            ...prevData,
-            [name]: value
-        }));
-    };
+  // Handle form input changes
+  const handleChange = (e) => {
+    const { name, value } = e.target;
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setAlertInfo(null);
+    setExpertData((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+  };
 
-        const { name, phone, password, expertise, languages } = expertData;
+  // Convert comma-separated values into arrays
+  const parseList = (value) => {
+    return [
+      ...new Set(
+        value
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean)
+      ),
+    ];
+  };
 
-        if (!name || !phone || !password || !expertise || !languages) {
-            setAlertInfo({ message: 'All fields are required.', type: 'error' });
-            return;
-        }
+  // Register expert
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-        try {
-            const payload = {
-                name,
-                phone,
-                password,
-                expertise: expertise.split(',').map(e => e.trim()),
-                languages: languages.split(',').map(l => l.trim())
-            };
+    if (loading) return;
 
-            const response = await request('/expert/register', 'POST', payload);
+    setAlertInfo(null);
 
-            setAlertInfo({ message: response.message || 'Expert registered successfully!', type: 'success' });
+    const { name, phone, password, expertise, languages } =
+      expertData;
 
-            setExpertData({
-                name: '',
-                phone: '',
-                password: '',
-                expertise: '',
-                languages: ''
-            });
-        } catch (err) {
-            console.error('Registration error:', err);
-        }
-    };
+    // Validate required fields
+    if (
+      !name.trim() ||
+      !phone.trim() ||
+      !password.trim() ||
+      !expertise.trim() ||
+      !languages.trim()
+    ) {
+      setAlertInfo({
+        message: "Please complete all required fields.",
+        type: "error",
+      });
 
-    const handleCloseAlert = () => setAlertInfo(null);
+      return;
+    }
 
-    return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4 mt-12 ">
-            <div className="bg-white p-8 rounded-lg shadow-xl w-full max-w-md mt-12">
-                <h2 className="text-2xl font-bold text-center mb-6 text-green-600">Register as an Expert</h2>
+    const expertiseList = parseList(expertise);
+    const languageList = parseList(languages);
 
-                {alertInfo && (
-                    <Alert
-                        message={alertInfo.message}
-                        type={alertInfo.type}
-                        onClose={handleCloseAlert}
-                        autoHideDuration={5000}
-                    />
-                )}
+    if (!expertiseList.length || !languageList.length) {
+      setAlertInfo({
+        message:
+          "Please enter at least one area of expertise and one language.",
+        type: "error",
+      });
 
-                <form onSubmit={handleSubmit}>
-                    {/* Name */}
-                    <div className="mb-4">
-                        <label className="block text-gray-700 mb-2">Full Name</label>
-                        <input
-                            type="text"
-                            name="name"
-                            value={expertData.name}
-                            onChange={handleChange}
-                            placeholder="Your Name"
-                            required
-                            className="w-full border rounded py-2 px-3 focus:ring-2 focus:ring-green-500"
-                        />
-                    </div>
+      return;
+    }
 
-                    {/* Phone */}
-                    <div className="mb-4">
-                        <label className="block text-gray-700 mb-2">Phone Number (WhatsApp)</label>
-                        <input
-                            type="tel"
-                            name="phone"
-                            value={expertData.phone}
-                            onChange={handleChange}
-                            placeholder="2348012345678"
-                            required
-                            className="w-full border rounded py-2 px-3 focus:ring-2 focus:ring-green-500"
-                        />
-                    </div>
+    try {
+      const payload = {
+        name: name.trim(),
+        phone: phone.trim(),
+        password,
+        expertise: expertiseList,
+        languages: languageList,
+      };
 
-                    {/* Password */}
-                    <div className="mb-4 relative">
-                        <label className="block text-gray-700 mb-2">Password</label>
-                        <input
-                            type={passwordVisible ? 'text' : 'password'}
-                            name="password"
-                            value={expertData.password}
-                            onChange={handleChange}
-                            placeholder="••••••••"
-                            required
-                            className="w-full border rounded py-2 px-3 focus:ring-2 focus:ring-green-500"
-                        />
-                        <i
-                            onClick={() => setPasswordVisible(!passwordVisible)}
-                            className={`cursor-pointer fa ${passwordVisible ? 'fa-eye' : 'fa-eye-slash'} absolute right-3 top-[70%] transform -translate-y-1/2 text-gray-500`}
-                        ></i>
-                    </div>
+      const response = await request(
+        "/expert/register",
+        "POST",
+        payload
+      );
 
-                    {/* Expertise */}
-                    <div className="mb-4">
-                        <label className="block text-gray-700 mb-2">Area(s) of Expertise</label>
-                        <input
-                            type="text"
-                            name="expertise"
-                            value={expertData.expertise}
-                            onChange={handleChange}
-                            placeholder="e.g., Cassava, Poultry"
-                            required
-                            className="w-full border rounded py-2 px-3 focus:ring-2 focus:ring-green-500"
-                        />
-                        <p className="text-xs text-gray-500 mt-1">Separate multiple items with commas.</p>
-                    </div>
+      setAlertInfo({
+        message:
+          response.message ||
+          "Expert registered successfully!",
+        type: "success",
+      });
 
-                    {/* Languages */}
-                    <div className="mb-6">
-                        <label className="block text-gray-700 mb-2">Language(s) Spoken</label>
-                        <input
-                            type="text"
-                            name="languages"
-                            value={expertData.languages}
-                            onChange={handleChange}
-                            placeholder="e.g., English, Yoruba"
-                            required
-                            className="w-full border rounded py-2 px-3 focus:ring-2 focus:ring-green-500"
-                        />
-                        <p className="text-xs text-gray-500 mt-1">Separate multiple items with commas.</p>
-                    </div>
+      setExpertData({ ...initialExpertData });
 
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded transition duration-200"
-                    >
-                        {loading ? 'Registering...' : 'Register as Expert'}
-                    </button>
+    } catch (err) {
+      setAlertInfo({
+        message:
+          err.response?.data?.message ||
+          err.message ||
+          "Registration failed. Please try again.",
+        type: "error",
+      });
+    }
+  };
 
-                    {/* <div className="text-center mt-6">
-                        <Link to="/login" className="text-sm text-gray-600 hover:text-green-500">
-                            Already have an account? Login
-                        </Link>
-                    </div> */}
-                </form>
-            </div>
+  return (
+    <AuthLayout
+  title="Register as an expert"
+  description="Join our network of agricultural professionals."
+  icon="school"
+  backgroundImage="/images/expert-auth.webp"
+  brandHeading="Share your knowledge."
+  brandSubheading="Grow better farms."
+  brandDescription="Connect with farmers and help them make informed agricultural decisions."
+>
+
+      {/* Alert */}
+      {alertInfo && (
+        <div className="mb-3">
+          <Alert
+            message={alertInfo.message}
+            type={alertInfo.type}
+            onClose={() => setAlertInfo(null)}
+            autoHideDuration={5000}
+          />
         </div>
-    );
+      )}
+
+      {/* Expert Registration Form */}
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-3"
+      >
+
+        {/* Full Name */}
+        <AuthInput
+          id="expert-name"
+          name="name"
+          label="Full name"
+          icon="person"
+          type="text"
+          placeholder="Enter your full name"
+          value={expertData.name}
+          onChange={handleChange}
+          autoComplete="name"
+          required
+        />
+
+        {/* WhatsApp Number */}
+        <AuthInput
+          id="expert-phone"
+          name="phone"
+          label="WhatsApp number"
+          icon="call"
+          type="tel"
+          placeholder="2348012345678"
+          value={expertData.phone}
+          onChange={handleChange}
+          autoComplete="tel"
+          required
+        />
+
+        {/* Password */}
+        <AuthInput
+          id="expert-password"
+          name="password"
+          label="Password"
+          icon="lock"
+          type="password"
+          placeholder="Create a password"
+          value={expertData.password}
+          onChange={handleChange}
+          autoComplete="new-password"
+          required
+        />
+
+        {/* Areas of Expertise */}
+        <div className="space-y-1">
+
+          <AuthInput
+            id="expert-expertise"
+            name="expertise"
+            label="Areas of expertise"
+            icon="agriculture"
+            type="text"
+            placeholder="e.g. Cassava, Poultry"
+            value={expertData.expertise}
+            onChange={handleChange}
+            aria-describedby="expertise-hint"
+            required
+          />
+
+          <p
+            id="expertise-hint"
+            className="text-xs text-light-on-surface-variant"
+          >
+            Separate multiple entries with commas.
+          </p>
+
+        </div>
+
+        {/* Languages Spoken */}
+        <div className="space-y-1">
+
+          <AuthInput
+            id="expert-languages"
+            name="languages"
+            label="Languages spoken"
+            icon="translate"
+            type="text"
+            placeholder="e.g. English, Yoruba"
+            value={expertData.languages}
+            onChange={handleChange}
+            aria-describedby="languages-hint"
+            required
+          />
+
+          <p
+            id="languages-hint"
+            className="text-xs text-light-on-surface-variant"
+          >
+            Separate multiple entries with commas.
+          </p>
+
+        </div>
+
+        {/* Submit Button */}
+        <div className="pt-1">
+
+          <AuthButton
+            loading={loading}
+            loadingText="Registering..."
+          >
+            Register as expert
+          </AuthButton>
+
+        </div>
+
+      </form>
+
+      {/* Back to Home */}
+      <div className="flex justify-center mt-4">
+
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-body-sm text-light-secondary hover:text-light-primary transition-colors"
+        >
+          <span
+            aria-hidden="true"
+            className="material-symbols-outlined text-lg"
+          >
+            arrow_back
+          </span>
+
+          Back to home
+        </Link>
+
+      </div>
+
+    </AuthLayout>
+  );
 };
 
 export default ExpertRegister;
