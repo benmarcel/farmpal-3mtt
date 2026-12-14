@@ -1,178 +1,173 @@
-import {useState} from 'react'
-import { Link, NavLink } from 'react-router-dom'
-import useAuth from '../context/useAuth'
-const Navbar = () => {
-
+import { useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import useAuth from "../context/useAuth";
+// import "../farmpal.css";
+const links = [
+  ["Home", "/"],
+  ["Chat", "/chat"],
+  ["Contact-expert", "/contact-expert"],
+  ["Inventory", "/inventory"],
+  ["Weather", "/weather"],
+];
+export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { user, logout } = useAuth();
-  const handleLogout = () => {
-    if (user) {
-      logout();
-    }
-  };
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
-  };
-
-  const closeMenu = () => {
-    setIsMenuOpen(false);
-  };
+  const navigate = useNavigate();
+  const closeMenu = () => setIsMenuOpen(false);
+  async function handleLogout() {
+    await logout();
+    closeMenu();
+    navigate("/login");
+  }
+  const linkClass = ({ isActive }) =>
+    `font-label text-label-lg py-1 hover:text-light-primary ${isActive ? "text-light-primary border-b-2 border-amber-gold" : "text-light-on-surface-variant"}`;
+  const navLinks = links.map(([label, to]) => (
+    <NavLink
+      key={to}
+      to={to}
+      end={to === "/"}
+      onClick={closeMenu}
+      className={linkClass}
+    >
+      {label}
+    </NavLink>
+  ));
   return (
- 
-      <header className=" shadow-md  absolute top-0 left-0 w-full z-50 bg-white text-primary">
-      {/* Navigation Bar */}
-      <nav className="container mx-auto flex justify-between items-center">
-        {/* Logo */}
-         <div className='inline-flex items-center space-x-2 '>
-            <img src="/farmpal-logo.png" alt="Logo" width={60} height={60} />
-        </div>
-
-        {/* Desktop Navigation - Hidden on small screens, visible on medium and up */}
-        <div className="hidden md:flex space-x-6">
-          <NavLink
-            to="/"
-            className={({ isActive }) =>
-              ` hover:text-secondary transition duration-300 ${isActive ? 'font-bold text-secondary' : ''}`
-            }
+    <header className="sticky top-0 z-40 bg-white border-b border-light-outline-variant font-body">
+      <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-20 flex items-center justify-between gap-gutter-lg">
+        <Link
+          aria-label="FarmPal Home"
+          className="flex items-center gap-gutter-sm shrink-0"
+          to="/"
+        >
+          <svg
+            aria-hidden="true"
+            className="w-12 h-12 shrink-0"
+            fill="none"
+            viewBox="0 0 64 64"
           >
-            Home
-          </NavLink>
-          <NavLink
-            to="/chat"
-            onClick={closeMenu}
-            className={({ isActive }) =>
-              ` hover:text-secondary transition duration-300 ${isActive ? 'font-bold text-secondary' : ''}`
-            }
+            <circle
+              cx="32"
+              cy="32"
+              fill="#FFFFFF"
+              r="30"
+              stroke="#004C22"
+              strokeWidth="2.5"
+            ></circle>
+            <circle cx="32" cy="32" fill="#F1F5ED" r="25"></circle>
+            {/* Wheat stalks & botanical leaves */}
+            <path
+              d="M32 12V46"
+              stroke="#166534"
+              strokeLinecap="round"
+              strokeWidth="2.2"
+            ></path>
+            <path
+              d="M24 18C24 22 27 25 32 25C32 20 29 17 24 18Z"
+              fill="#84CC16"
+            ></path>
+            <path
+              d="M40 18C40 22 37 25 32 25C32 20 35 17 40 18Z"
+              fill="#166534"
+            ></path>
+            <path
+              d="M22 26C22 30 26 32 32 32C32 27 28 24 22 26Z"
+              fill="#D97706"
+            ></path>
+            <path
+              d="M42 26C42 30 38 32 32 32C32 27 36 24 42 26Z"
+              fill="#D97706"
+            ></path>
+            {/* FARMPAL banner */}
+            <rect
+              fill="#004C22"
+              height="14"
+              rx="3"
+              width="50"
+              x="7"
+              y="29"
+            ></rect>
+            <text
+              fill="#FFFFFF"
+              fontFamily="Instrument Sans, sans-serif"
+              fontSize="9.5"
+              fontWeight="700"
+              letterSpacing="0.8"
+              textAnchor="middle"
+              x="32"
+              y="39"
+            >
+              FARMPAL
+            </text>
+          </svg>
+          <span className="font-headline text-headline-md text-light-primary tracking-tight">
+            FarmPal
+          </span>
+        </Link>
+        <nav
+          aria-label="Primary navigation"
+          className="hidden lg:flex items-center gap-gutter-xl"
+        >
+          {navLinks}
+        </nav>
+        <div className="flex items-center gap-2">
+          {user ? (
+            <button
+              onClick={handleLogout}
+              className="text-light-primary font-label text-label-lg"
+            >
+              Logout
+            </button>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="hidden sm:inline-flex px-4 py-2.5 rounded-full text-light-primary font-label text-label-lg hover:bg-light-secondary-container"
+              >
+                Login
+              </Link>
+              <Link
+                to="/#roles"
+                onClick={closeMenu}
+                className="hidden sm:inline-flex px-6 py-2.5 rounded-full bg-light-primary text-white font-label text-label-lg hover:bg-light-primary-container"
+              >
+                Get Started
+              </Link>
+            </>
+          )}
+          <button
+            type="button"
+            aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-nav"
+            onClick={() => setIsMenuOpen((v) => !v)}
+            className="lg:hidden text-light-primary p-2"
           >
-            Chat
-          </NavLink>
-          
-         
-          <NavLink
-            to="/contact-expert"
-            className={({ isActive }) =>
-              ` hover:text-secondary transition duration-300 ${isActive ? 'font-bold text-secondary' : ''}`
-            }
-          >
-          Contact-expert
-          </NavLink>
-          <NavLink
-            to="/inventory"
-            className={({ isActive }) =>
-              ` hover:text-secondary transition duration-300 ${isActive ? 'font-bold text-secondary' : ''}`
-            }
-          >
-            Inventory
-          </NavLink>
-          <NavLink
-            to="/weather"
-            className={({ isActive }) =>
-              `hover:text-secondary transition duration-300 ${isActive ? 'font-bold text-secondary' : ''}`
-            }
-          >
-            Weather
-          </NavLink>
-         
-        
-         {user ? (<NavLink
-            to="/login"
-            onClick={handleLogout}
-          >
-            Logout
-          </NavLink>) : (
-          <NavLink
-            to="/login"
-          >
-            Login
-          </NavLink>
-        )}
-        </div>
-        {/* Hamburger Icon - Visible on small screens, hidden on medium and up */}
-        <div className="md:hidden">
-          <button onClick={toggleMenu} className="hover:text-secondary focus:outline-none">
-            {/* Hamburger icon (three lines) */}
-            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16"></path>
-            </svg>
+            <span className="material-symbols-outlined">
+              {isMenuOpen ? "close" : "menu"}
+            </span>
           </button>
         </div>
-      </nav>
-
-      {/* Mobile Menu Overlay - Conditionally rendered based on isMenuOpen state */}
+      </div>
       {isMenuOpen && (
-        <div className="fixed inset-0 bg-white z-50 flex flex-col items-center justify-center md:hidden">
-          {/* Close Button */}
-          <button onClick={toggleMenu} className="absolute top-4 right-4 text-gray-700 hover:text-secondary focus:outline-none">
-            {/* Close icon (X) */}
-            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path>
-            </svg>
-          </button>
-
-          {/* Mobile Navigation Links */}
-          <nav className="flex flex-col space-y-6 text-xl">
-            <NavLink
-            to="/"
-            onClick={closeMenu}
-            className={({ isActive }) =>
-              `text-gray-700 hover:text-secondary transition duration-300 ${isActive ? 'font-bold text-secondary' : ''}`
-            }
-          >
-            Home
-          </NavLink>
-          <NavLink
-            to="/chat"
-            onClick={closeMenu}
-            className={({ isActive }) =>
-              `text-gray-700 hover:text-secondary transition duration-300 ${isActive ? 'font-bold text-secondary' : ''}`
-            }
-          >
-            Chat
-          </NavLink>
-          
-          <NavLink
-            to="/contact-expert"
-            onClick={closeMenu}
-            className={({ isActive }) =>
-              `text-gray-700 hover:text-secondary transition duration-300 ${isActive ? 'font-bold text-secondary' : ''}`
-            }
-          >
-            Contact-expert
-          </NavLink>
-          <NavLink
-            to="/inventory"
-            onClick={closeMenu}
-            className={({ isActive }) =>
-              `text-gray-700 hover:text-secondary transition duration-300 ${isActive ? 'font-bold text-secondary' : ''}`
-            }
-          >
-            Inventory
-          </NavLink>
-          <NavLink
-            to="/weather"
-            onClick={closeMenu}
-            className={({ isActive }) =>
-              `text-gray-700 hover:text-secondary transition duration-300 ${isActive ? 'font-bold text-secondary' : ''}`
-            }
-          >
-            Weather
-          </NavLink>
-          <NavLink
-            to="/login"
-            onClick={closeMenu}
-            className={({ isActive }) =>
-              `text-gray-700 hover:text-secondary transition duration-300 ${isActive ? 'font-bold text-secondary' : ''}`
-            }
-          >
-            Login
-          </NavLink>
-          </nav>
-        </div>
+        <nav
+          id="mobile-nav"
+          aria-label="Mobile navigation"
+          className="lg:hidden flex flex-col items-start gap-4 px-6 py-5 border-t border-light-outline-variant"
+        >
+          {navLinks}
+          {!user && (
+            <>
+              <Link to="/login" onClick={closeMenu}>
+                Login
+              </Link>
+              <Link to="/#roles" onClick={closeMenu}>
+                Get Started
+              </Link>
+            </>
+          )}
+        </nav>
       )}
     </header>
-    
-  )
+  );
 }
-
-export default Navbar
-  

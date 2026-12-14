@@ -1,60 +1,41 @@
-// src/pages/FarmPalHome.jsx
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-
-const FarmPalHome = () => {
-  const navigate = useNavigate();
-
-  return (
-    <div className="min-h-screen bg-[#f6fdf7] flex flex-col items-center justify-center px-4 py-8 max-sm:mt-15">
-      <h1 className="text-4xl font-bold text-green-700 mb-2 max-sm:text-2xl text-center">🌾 Welcome to FarmPal</h1>
-      <p className="text-gray-600 text-center max-w-xl mb-8">
-        Your smart assistant for agriculture. Connect with experts, manage your farm, and get real-time support.
-      </p>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl">
-        {/* Farmer Card */}
-        <div className="bg-white p-6 rounded-2xl shadow-md border border-green-100">
-          <h2 className="text-2xl font-semibold mb-2 text-green-800">👨‍🌾 I'm a Farmer</h2>
-          <p className="text-gray-600 mb-4">Access tools, ask questions, and connect with extension officers.</p>
-          <div className="flex gap-4">
-            <button
-              onClick={() => navigate('/login')}
-              className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg"
-            >
-              Log In
-            </button>
-            <button
-              onClick={() => navigate('/signup')}
-              className="border border-green-600 text-green-700 px-4 py-2 rounded-lg"
-            >
-              Register
-            </button>
-          </div>
-        </div>
-
-        {/* Extensionist Card */}
-        <div className="bg-white p-6 rounded-2xl shadow-md border border-green-100">
-          <h2 className="text-2xl font-semibold mb-2 text-green-800">👩‍🔬 I'm an Extensionist</h2>
-          <p className="text-gray-600 mb-4">Help farmers with expert advice and field guidance.</p>
-          <div className="flex gap-4">
-            <button
-              onClick={() => navigate('/expert-register')}
-              className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg"
-            >
-              Log In
-            </button>
-            <button
-              onClick={() => navigate('/expert-register')}
-              className="border border-green-600 text-green-700 px-4 py-2 rounded-lg"
-            >
-              Register
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export default FarmPalHome;
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import HeroSection from '../components/HeroSection';
+import RoleSelection from '../components/RoleSelection';
+import FarmTools from '../components/FarmTools';
+import Footer from '../components/Footer';
+// import '../farmpal.css';
+export default function FarmPalHome() {
+ const { hash } = useLocation();
+ useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' }); }, [hash]);
+ return (
+ <div className="min-h-screen bg-light-surface text-light-on-surface font-body antialiased">
+ <main id="home">
+ <HeroSection />
+ <RoleSelection />
+ <FarmTools />
+<section className="py-12 bg-light-surface">
+<div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin">
+<div className="rounded-xl bg-light-primary text-light-on-primary p-gutter-xl md:p-12 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-gutter-xl">
+<div className="flex flex-col items-start gap-gutter-sm max-w-2xl">
+<h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-primary text-balance">
+                Real-Time Support That Grows With Your Harvest
+              </h2>
+<p className="font-body text-body-md text-light-secondary-container text-pretty">
+                Bridging farmers and extensionists with reliable field data, instant chat, and timely crop advice.
+              </p>
+</div>
+<div className="flex flex-wrap items-center gap-gutter-md shrink-0">
+<a className="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-3.5 rounded-full bg-light-surface-container-lowest text-light-primary font-label text-label-lg hover:bg-light-secondary-container transition-colors duration-state-change" href="#roles">
+<span>Join FarmPal Today</span>
+<span aria-hidden="true" className="material-symbols-outlined text-title-md">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+ </main>
+ <Footer />
+ </div>
+ );
+}
